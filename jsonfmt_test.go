@@ -174,3 +174,21 @@ func TestRawQueryOutput(t *testing.T) {
 		t.Errorf("raw without query: code=%d, want 2", code)
 	}
 }
+
+func TestAsciiEscaping(t *testing.T) {
+	doc := mustParse(t, "{\"city\":\"ঢাকা\",\"emoji\":\"😀\"}")
+	got := encode(doc, &options{compact: true, ascii: true})
+	for _, r := range got {
+		if r > 0x7E {
+			t.Errorf("ascii output has non-ASCII rune %q: %s", r, got)
+		}
+	}
+	if !strings.Contains(got, "\\ud83d\\ude00") {
+		t.Errorf("ascii output missing surrogate pair: %s", got)
+	}
+	// Round trip: escaped form parses back to the same values.
+	back := mustParse(t, got)
+	if encode(back, &options{compact: true}) != encode(doc, &options{compact: true}) {
+		t.Errorf("ascii round trip mismatch: %s", got)
+	}
+}

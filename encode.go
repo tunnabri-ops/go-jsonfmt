@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -26,7 +27,7 @@ func writeValue(b *strings.Builder, v any, o *options, depth int) {
 	case json.Number:
 		b.WriteString(t.String())
 	case string:
-		writeString(b, t)
+		writeString(b, t, o.ascii)
 	case []any:
 		writeArray(b, t, o, depth)
 	case map[string]any:
@@ -38,9 +39,25 @@ func writeValue(b *strings.Builder, v any, o *options, depth int) {
 	}
 }
 
-func writeString(b *strings.Builder, s string) {
+func writeString(b *strings.Builder, s string, ascii bool) {
 	data, _ := json.Marshal(s)
-	b.Write(data)
+	if !ascii {
+		b.Write(data)
+		return
+	}
+	// Re-escape any non-ASCII rune as \uXXXX (surrogate pair above U+FFFF).
+	for _, r := range string(data) {
+		switch {
+		case r < 0x80:
+			b.WriteRune(r)
+		case r <= 0xFFFF:
+			fmt.Fprintf(b, "\\u%04x", r)
+		default:
+			r1 := 0xD800 + ((r - 0x10000) >> 10)
+			r2 := 0xDC00 + ((r - 0x10000) & 0x3FF)
+			fmt.Fprintf(b, "\\u%04x\\u%04x", r1, r2)
+		}
+	}
 }
 
 func writeArray(b *strings.Builder, arr []any, o *options, depth int) {
@@ -77,7 +94,7 @@ func writeObject(b *strings.Builder, obj map[string]any, o *options, depth int) 
 			b.WriteByte(',')
 		}
 		newlineIndent(b, o, depth+1)
-		writeString(b, k)
+		writeString(b, k, o.ascii)
 		b.WriteByte(':')
 		if !o.compact {
 			b.WriteByte(' ')

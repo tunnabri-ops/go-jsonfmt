@@ -34,6 +34,7 @@ type options struct {
 	showVer  bool
 	quiet    bool
 	raw      bool
+	ascii    bool
 }
 
 func main() {
@@ -55,6 +56,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.StringVar(&o.query, "query", "", "extract a value by path, e.g. user.tags[0]")
 	fs.StringVar(&o.output, "o", "", "write output to this file instead of stdout")
 	fs.BoolVar(&o.inPlace, "in-place", false, "rewrite each input file with the formatted output")
+	fs.BoolVar(&o.ascii, "ascii", false, "escape non-ASCII characters as \\uXXXX")
 	fs.BoolVar(&o.raw, "raw", false, "with --query, print string results without quotes")
 	fs.BoolVar(&o.quiet, "quiet", false, "suppress per-file headers when reading several files")
 	fs.BoolVar(&o.showVer, "version", false, "print version and exit")
