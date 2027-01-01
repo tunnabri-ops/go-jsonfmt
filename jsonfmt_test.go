@@ -156,3 +156,21 @@ func TestTabsIndent(t *testing.T) {
 		t.Errorf("tabs indent:\ngot  %q\nwant %q", got, want)
 	}
 }
+
+func TestRawQueryOutput(t *testing.T) {
+	var out, errOut strings.Builder
+	code := run([]string{"--query", "user.name", "--raw"}, strings.NewReader(`{"user":{"name":"Rahman"}}`), &out, &errOut)
+	if code != 0 || out.String() != "Rahman\n" {
+		t.Errorf("raw query: code=%d out=%q err=%q", code, out.String(), errOut.String())
+	}
+	// Non-string results keep their JSON form.
+	out.Reset()
+	code = run([]string{"--query", "n", "--raw"}, strings.NewReader(`{"n":42}`), &out, &errOut)
+	if code != 0 || out.String() != "42\n" {
+		t.Errorf("raw number: code=%d out=%q", code, out.String())
+	}
+	// --raw without --query is a usage error.
+	if code := run([]string{"--raw"}, strings.NewReader(`{}`), &out, &errOut); code != 2 {
+		t.Errorf("raw without query: code=%d, want 2", code)
+	}
+}

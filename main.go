@@ -33,6 +33,7 @@ type options struct {
 	inPlace  bool
 	showVer  bool
 	quiet    bool
+	raw      bool
 }
 
 func main() {
@@ -54,6 +55,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.StringVar(&o.query, "query", "", "extract a value by path, e.g. user.tags[0]")
 	fs.StringVar(&o.output, "o", "", "write output to this file instead of stdout")
 	fs.BoolVar(&o.inPlace, "in-place", false, "rewrite each input file with the formatted output")
+	fs.BoolVar(&o.raw, "raw", false, "with --query, print string results without quotes")
 	fs.BoolVar(&o.quiet, "quiet", false, "suppress per-file headers when reading several files")
 	fs.BoolVar(&o.showVer, "version", false, "print version and exit")
 	fs.Usage = func() {
@@ -85,6 +87,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	if modes > 1 {
 		fmt.Fprintln(stderr, "jsonfmt: choose only one of --validate, --stats, --keys, --flatten, --query")
+		return 2
+	}
+	if o.raw && o.query == "" {
+		fmt.Fprintln(stderr, "jsonfmt: --raw only works with --query")
 		return 2
 	}
 	if o.inPlace && (o.output != "" || modes > 0) {
@@ -176,6 +182,11 @@ func process(data []byte, o *options, stderr io.Writer, name string) (string, in
 		if err != nil {
 			fmt.Fprintf(stderr, "jsonfmt: %s: %v\n", name, err)
 			return "", 1
+		}
+		if o.raw {
+			if s, ok := value.(string); ok {
+				return s + "\n", 0
+			}
 		}
 		return encode(value, o) + "\n", 0
 	default:

@@ -28,6 +28,7 @@ jsonfmt --tabs data.json               # indent with tabs
 jsonfmt --compact data.json            # minify
 cat data.json | jsonfmt                # read from stdin
 jsonfmt --validate config/*.json       # exit 1 if any file is invalid
+jsonfmt --query user.name --raw data.json  # unquoted string, for scripts
 jsonfmt --in-place data.json           # reformat a file in place
 jsonfmt -o out.json data.json          # write to a file
 ```
@@ -76,6 +77,7 @@ $ jsonfmt --flatten data.json  # nested -> dotted paths
 | `--keys` | list every object key path |
 | `--flatten` | flatten to dotted paths |
 | `--query PATH` | extract a value, e.g. `items[2].price` |
+| `--raw` | with `--query`, print strings without quotes |
 | `-o FILE` | write output to a file |
 | `--in-place` | rewrite input files with formatted output |
 | `--quiet` | no per-file headers with several files |
