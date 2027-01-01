@@ -214,3 +214,21 @@ func TestTypeMode(t *testing.T) {
 		t.Errorf("type+stats: code=%d, want 2", code)
 	}
 }
+
+func TestLengthMode(t *testing.T) {
+	cases := []struct {
+		args     []string
+		in, want string
+	}{
+		{[]string{"--length"}, `[1,2,3]`, "3\n"},
+		{[]string{"--length"}, `{"a":1,"b":2}`, "2\n"},
+		{[]string{"--length", "--query", "city"}, `{"city":"ঢাকা"}`, "4\n"},
+		{[]string{"--length"}, `42`, "0\n"},
+	}
+	for _, c := range cases {
+		var out, errOut strings.Builder
+		if code := run(c.args, strings.NewReader(c.in), &out, &errOut); code != 0 || out.String() != c.want {
+			t.Errorf("run %v on %s: code=%d out=%q, want %q", c.args, c.in, code, out.String(), c.want)
+		}
+	}
+}
