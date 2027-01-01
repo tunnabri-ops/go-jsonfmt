@@ -144,3 +144,15 @@ func TestRunEndToEnd(t *testing.T) {
 		t.Errorf("run conflicting modes: code=%d, want 2", code)
 	}
 }
+
+func TestTabsIndent(t *testing.T) {
+	doc, err := parse([]byte(`{"a":{"b":1}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := encode(doc, &options{indent: 2, tabs: true})
+	want := "{\n\t\"a\": {\n\t\t\"b\": 1\n\t}\n}"
+	if got != want {
+		t.Errorf("tabs indent:\ngot  %q\nwant %q", got, want)
+	}
+}

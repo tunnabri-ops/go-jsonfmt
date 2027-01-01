@@ -21,6 +21,7 @@ const version = "1.0.0"
 
 type options struct {
 	indent   int
+	tabs     bool
 	compact  bool
 	sortKeys bool
 	validate bool
@@ -43,6 +44,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("jsonfmt", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.IntVar(&o.indent, "indent", 2, "spaces per indent level (0-8)")
+	fs.BoolVar(&o.tabs, "tabs", false, "indent with tabs instead of spaces")
 	fs.BoolVar(&o.compact, "compact", false, "minify instead of pretty-printing")
 	fs.BoolVar(&o.sortKeys, "sort-keys", false, "sort object keys alphabetically")
 	fs.BoolVar(&o.validate, "validate", false, "only check validity, print nothing on success")

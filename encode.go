@@ -93,7 +93,11 @@ func newlineIndent(b *strings.Builder, o *options, depth int) {
 		return
 	}
 	b.WriteByte('\n')
-	b.WriteString(strings.Repeat(" ", o.indent*depth))
+	if o.tabs {
+		b.WriteString(strings.Repeat("\t", depth))
+	} else {
+		b.WriteString(strings.Repeat(" ", o.indent*depth))
+	}
 }
 
 func sortedKeys(obj map[string]any) []string {

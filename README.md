@@ -24,6 +24,7 @@ go build -o jsonfmt .
 ```sh
 jsonfmt data.json                      # pretty-print (2-space indent)
 jsonfmt --indent 4 --sort-keys data.json
+jsonfmt --tabs data.json               # indent with tabs
 jsonfmt --compact data.json            # minify
 cat data.json | jsonfmt                # read from stdin
 jsonfmt --validate config/*.json       # exit 1 if any file is invalid
@@ -67,6 +68,7 @@ $ jsonfmt --flatten data.json  # nested -> dotted paths
 | Flag | Meaning |
 |---|---|
 | `--indent N` | spaces per level, 0-8 (default 2) |
+| `--tabs` | indent with tabs instead of spaces |
 | `--compact` | minify instead of pretty-printing |
 | `--sort-keys` | sort object keys alphabetically |
 | `--validate` | only check validity |
