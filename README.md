@@ -77,6 +77,7 @@ $ jsonfmt --flatten data.json  # nested -> dotted paths
 | `--keys` | list every object key path |
 | `--flatten` | flatten to dotted paths |
 | `--query PATH` | extract a value, e.g. `items[2].price` |
+| `--type` | print the JSON type (of the `--query` result or document) |
 | `--ascii` | escape non-ASCII characters as `\uXXXX` |
 | `--raw` | with `--query`, print strings without quotes |
 | `-o FILE` | write output to a file |

@@ -192,3 +192,25 @@ func TestAsciiEscaping(t *testing.T) {
 		t.Errorf("ascii round trip mismatch: %s", got)
 	}
 }
+
+func TestTypeMode(t *testing.T) {
+	cases := []struct {
+		args     []string
+		in, want string
+	}{
+		{[]string{"--type"}, `{"a":1}`, "object\n"},
+		{[]string{"--type"}, `[1,2]`, "array\n"},
+		{[]string{"--type", "--query", "a"}, `{"a":"x"}`, "string\n"},
+		{[]string{"--type", "--query", "a"}, `{"a":null}`, "null\n"},
+	}
+	for _, c := range cases {
+		var out, errOut strings.Builder
+		if code := run(c.args, strings.NewReader(c.in), &out, &errOut); code != 0 || out.String() != c.want {
+			t.Errorf("run %v on %s: code=%d out=%q, want %q", c.args, c.in, code, out.String(), c.want)
+		}
+	}
+	var out, errOut strings.Builder
+	if code := run([]string{"--type", "--stats"}, strings.NewReader(`{}`), &out, &errOut); code != 2 {
+		t.Errorf("type+stats: code=%d, want 2", code)
+	}
+}

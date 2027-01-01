@@ -35,6 +35,7 @@ type options struct {
 	quiet    bool
 	raw      bool
 	ascii    bool
+	typeOnly bool
 }
 
 func main() {
@@ -56,6 +57,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.StringVar(&o.query, "query", "", "extract a value by path, e.g. user.tags[0]")
 	fs.StringVar(&o.output, "o", "", "write output to this file instead of stdout")
 	fs.BoolVar(&o.inPlace, "in-place", false, "rewrite each input file with the formatted output")
+	fs.BoolVar(&o.typeOnly, "type", false, "print the JSON type (of the --query result, or the document)")
 	fs.BoolVar(&o.ascii, "ascii", false, "escape non-ASCII characters as \\uXXXX")
 	fs.BoolVar(&o.raw, "raw", false, "with --query, print string results without quotes")
 	fs.BoolVar(&o.quiet, "quiet", false, "suppress per-file headers when reading several files")
@@ -82,12 +84,15 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 	modes := 0
-	for _, on := range []bool{o.validate, o.stats, o.keys, o.flatten, o.query != ""} {
+	for _, on := range []bool{o.validate, o.stats, o.keys, o.flatten} {
 		if on {
 			modes++
 		}
 	}
-	if modes > 1 {
+	if o.query != "" {
+		modes++
+	}
+	if modes > 1 || (o.typeOnly && modes > 1) || (o.typeOnly && (o.validate || o.stats || o.keys || o.flatten)) {
 		fmt.Fprintln(stderr, "jsonfmt: choose only one of --validate, --stats, --keys, --flatten, --query")
 		return 2
 	}
@@ -185,12 +190,17 @@ func process(data []byte, o *options, stderr io.Writer, name string) (string, in
 			fmt.Fprintf(stderr, "jsonfmt: %s: %v\n", name, err)
 			return "", 1
 		}
+		if o.typeOnly {
+			return typeName(value) + "\n", 0
+		}
 		if o.raw {
 			if s, ok := value.(string); ok {
 				return s + "\n", 0
 			}
 		}
 		return encode(value, o) + "\n", 0
+	case o.typeOnly:
+		return typeName(doc) + "\n", 0
 	default:
 		return encode(doc, o) + "\n", 0
 	}
